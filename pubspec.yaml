@@ -32,6 +32,7 @@ flutter:
   assets:
     - assets/brand/
     - assets/stickers/
+    - assets/art/
   fonts:
     - family: Pretendard
       fonts:

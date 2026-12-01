@@ -31,6 +31,7 @@ part 'near.dart';
 part 'nav.dart';
 part 'mypage.dart';
 part 'kmap.dart';
+part 'wheel.dart';
 part 'ask.dart';
 
 const kPoint = kAccent; // 콕플 주색 (빨강주황): 단추·고른 탭·강조

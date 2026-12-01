@@ -1776,7 +1776,7 @@ class _RouletteBannerState extends State<RouletteBanner> with SingleTickerProvid
               top: -30,
               child: AnimatedBuilder(
                 animation: ctl,
-                builder: (_, __) => SizedBox(width: 152, height: 158, child: CustomPaint(painter: _BannerWheel(angle))),
+                builder: (_, __) => _bannerWheel(angle, ctl.value < 0.45 ? (ctl.value * 24).floor() % 2 : -1),
               ),
             ),
           ]),
@@ -1784,74 +1784,37 @@ class _RouletteBannerState extends State<RouletteBanner> with SingleTickerProvid
       );
 }
 
-// 홈 띠의 룰렛 판: 색 칸 + 음식 그림 + 가운데 「콕」 + 위 바늘
-class _BannerWheel extends CustomPainter {
-  final double angle;
-  _BannerWheel(this.angle);
-  static const colors = [Color(0xFFFF5A4E), Color(0xFFFFC531), Color(0xFF3EC79B), Color(0xFFFF9A3D), Color(0xFF5AA9FF), Color(0xFFFF7AA2), Color(0xFF9B7BFF), Color(0xFFFFD86B)];
-  static const foods = ['🍜', '🍣', '🍕', '☕', '🥟', '🍰', '🍗', '🍔'];
-  @override
-  void paint(Canvas c, Size s) {
-    final r = s.width / 2 - 4;
-    final center = Offset(s.width / 2, s.height - r - 4);
-    // 판 그림자 (고르게 퍼지게)
-    c.drawCircle(center, r + 2, Paint()..color = const Color(0x22000000)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8));
-    c.drawCircle(center, r + 3, Paint()..color = Colors.white);
-    c.save();
-    c.translate(center.dx, center.dy);
-    c.rotate(angle);
-    const n = 8;
-    const seg = 2 * math.pi / n;
-    final rect = Rect.fromCircle(center: Offset.zero, radius: r);
-    for (var i = 0; i < n; i++) {
-      c.drawArc(rect, -math.pi / 2 + i * seg, seg, true, Paint()..color = colors[i]);
-    }
-    final sep = Paint()
-      ..color = Colors.white
-      ..strokeWidth = 2;
-    for (var i = 0; i < n; i++) {
-      final a = -math.pi / 2 + i * seg;
-      c.drawLine(Offset.zero, Offset(math.cos(a) * r, math.sin(a) * r), sep);
-    }
-    for (var i = 0; i < n; i++) {
-      final mid = -math.pi / 2 + (i + 0.5) * seg;
-      final tp = TextPainter(text: TextSpan(text: foods[i], style: const TextStyle(fontSize: 17)), textDirection: TextDirection.ltr)..layout();
-      c.save();
-      c.rotate(mid + math.pi / 2);
-      tp.paint(c, Offset(-tp.width / 2, -r * 0.78));
-      c.restore();
-    }
-    c.restore();
-    // 테두리 점 (전구처럼)
-    for (var i = 0; i < 16; i++) {
-      final a = i * math.pi / 8;
-      c.drawCircle(center + Offset(math.cos(a), math.sin(a)) * (r + 0.5), 1.6, Paint()..color = i.isEven ? const Color(0xFFFFE08A) : Colors.white);
-    }
-    // 가운데
-    c.drawCircle(center, r * 0.25, Paint()..color = Colors.white);
-    c.drawCircle(center, r * 0.25, Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5
-      ..color = const Color(0xFFFFD2C4));
-    final hub = TextPainter(
-      text: const TextSpan(text: '콕', style: TextStyle(fontFamily: 'Pretendard', fontSize: 15, fontWeight: FontWeight.w900, color: kAccent)),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    hub.paint(c, center - Offset(hub.width / 2, hub.height / 2));
-    // 위 바늘
-    final top = Offset(center.dx, center.dy - r - 6);
-    final needle = ui.Path()
-      ..moveTo(top.dx - 9, top.dy - 2)
-      ..lineTo(top.dx + 9, top.dy - 2)
-      ..lineTo(top.dx, top.dy + 14)
-      ..close();
-    c.drawShadow(needle, Colors.black, 2, false);
-    c.drawPath(needle, Paint()..color = kInk);
-    c.drawCircle(Offset(top.dx, top.dy + 1), 2.6, Paint()..color = Colors.white);
-  }
-
-  @override
-  bool shouldRepaint(covariant _BannerWheel o) => o.angle != angle;
+// 홈 띠의 룰렛 판 (12-02 대표님: 니즈콕 룰렛처럼): 입체 칸 + 빨강 테두리 전구 + 입체 음식 그림 + 금색 「콕」 + 입체 바늘
+const _kBannerFoods = ['noodle', 'jpn', 'pizza', 'bread', 'kor', 'chicken', 'burger', 'meat'];
+Widget _bannerWheel(double angle, int bulb) {
+  const w = 152.0, d = 144.0, top = 12.0;
+  const r = d / 2, n = 8, seg = 2 * math.pi / n, icon = 28.0;
+  return SizedBox(
+    width: w,
+    height: 158,
+    child: Stack(clipBehavior: Clip.none, children: [
+      Positioned(left: (w - d) / 2, top: top, child: CustomPaint(size: const Size(d, d), painter: KokPie(n: n, angle: angle, bulb: bulb))),
+      // 음식 그림: 원판과 같이 돌지만 늘 바로 서 있음
+      for (var i = 0; i < n; i++)
+        Builder(builder: (_) {
+          final a = angle + seg * i + seg / 2 - math.pi / 2;
+          final cx = w / 2 + math.cos(a) * r * 0.56, cy = top + r + math.sin(a) * r * 0.56;
+          return Positioned(left: cx - icon / 2, top: cy - icon / 2, child: Image.asset('assets/art/food_${_kBannerFoods[i]}.png', width: icon, height: icon, filterQuality: FilterQuality.medium));
+        }),
+      Positioned(
+        left: w / 2 - 19,
+        top: top + r - 19,
+        child: Container(
+          width: 38,
+          height: 38,
+          alignment: Alignment.center,
+          decoration: kokHub(38),
+          child: const Text('콕', style: TextStyle(fontFamily: 'Pretendard', fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF8A3A0E))),
+        ),
+      ),
+      Positioned(left: w / 2 - 15, top: -4, child: kokPin(30)),
+    ]),
+  );
 }
 
 // 테마 코스 카드
@@ -2103,7 +2066,7 @@ class RouletteSheet extends StatefulWidget {
 }
 
 class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProviderStateMixin {
-  late final AnimationController ctl = AnimationController(vsync: this, duration: const Duration(milliseconds: 3800));
+  late final AnimationController ctl = AnimationController(vsync: this, duration: const Duration(milliseconds: 4600));
   final rnd = math.Random();
   String kind = 'all';
   late bool located = widget.located;
@@ -2111,7 +2074,9 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
   bool busy = false;
   String note = '';
   List<Place> picks = [];
+  List<String> names = [];
   int? win;
+  DateTime tickAt = DateTime(2000); // 바늘이 칸을 넘은 때 (톡 튕김)
   double from = 0, to = 0;
   int tick = -1;
 
@@ -2123,6 +2088,7 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
       final i = under();
       if (i != tick) {
         tick = i;
+        tickAt = DateTime.now();
         HapticFeedback.selectionClick();
       }
       setState(() {});
@@ -2148,6 +2114,7 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
   void deal() {
     final pool = widget.poolOf(kind, near)..shuffle(rnd);
     picks = pool.take(8).toList();
+    names = [for (final p in picks) p.name];
     win = null;
     note = picks.length < 2 ? (near ? '내 주변 3km 안에 뽑을 집이 부족합니다' : '뽑을 집이 아직 부족합니다') : '';
   }
@@ -2164,7 +2131,7 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
     });
     ctl.forward(from: 0).then((_) {
       if (!mounted) return;
-      HapticFeedback.mediumImpact();
+      HapticFeedback.heavyImpact();
       setState(() => win = w);
     });
   }
@@ -2192,6 +2159,9 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
   Widget build(BuildContext context) {
     final done = win != null && !ctl.isAnimating;
     final p = done ? picks[win!] : null;
+    final spinning = ctl.isAnimating;
+    final flick = spinning ? (1 - DateTime.now().difference(tickAt).inMilliseconds / 140).clamp(0.0, 1.0) : 0.0;
+    final bulb = spinning ? (DateTime.now().millisecondsSinceEpoch ~/ 120) % 2 : -1;
     return Align(
       alignment: Alignment.bottomCenter,
       heightFactor: 1,
@@ -2231,16 +2201,16 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
               Padding(padding: const EdgeInsets.symmetric(vertical: 70), child: Text(note, style: const TextStyle(fontSize: 13, color: kSub)))
             else
               SizedBox(
-                width: 280,
-                height: 292,
+                width: 290,
+                height: 306,
                 child: Stack(alignment: Alignment.topCenter, children: [
                   Positioned(
-                    top: 12,
-                    child: SizedBox(width: 280, height: 280, child: CustomPaint(painter: _WheelPainter(picks, angle, done ? win : null))),
+                    top: 20,
+                    child: CustomPaint(size: const Size(286, 286), painter: KokPie(n: picks.length, angle: angle, win: done ? win : null, bulb: bulb, names: names)),
                   ),
-                  Positioned(top: 0, child: CustomPaint(size: const Size(22, 20), painter: _PointerPainter())),
+                  Positioned(top: 0, child: kokPin(44, flick: flick)),
                   Positioned(
-                    top: 118,
+                    top: 20 + 143 - 37,
                     child: Semantics(
                       button: true,
                       label: '룰렛 돌리기',
@@ -2248,18 +2218,17 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
                       excludeSemantics: true,
                       child: GestureDetector(
                         onTap: spin,
-                        child: Container(
-                          width: 68,
-                          height: 68,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: kAccent,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 10)],
+                        child: AnimatedScale(
+                          scale: spinning ? 0.92 : 1,
+                          duration: const Duration(milliseconds: 180),
+                          child: Container(
+                            width: 74,
+                            height: 74,
+                            alignment: Alignment.center,
+                            decoration: kokHub(74),
+                            child: Text(spinning ? '···' : (done ? '다시' : '돌리기'),
+                                style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF8A3A0E), letterSpacing: -0.3)),
                           ),
-                          child: Text(ctl.isAnimating ? '···' : (done ? '다시' : '돌리기'),
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Colors.white)),
                         ),
                       ),
                     ),
@@ -2278,7 +2247,13 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
                             style: const TextStyle(fontSize: 12.5, color: kSub)),
                       ),
                     )
-                  : Column(key: ValueKey(p.id), children: [
+                  : TweenAnimationBuilder<double>(
+                    key: ValueKey(p.id),
+                    tween: Tween(begin: 0.82, end: 1),
+                    duration: const Duration(milliseconds: 420),
+                    curve: Curves.easeOutBack,
+                    builder: (_, v, child) => Transform.scale(scale: v, child: child),
+                    child: Column(children: [
                     Container(
                       height: 72,
                       padding: const EdgeInsets.all(12),
@@ -2344,94 +2319,13 @@ class _RouletteSheetState extends State<RouletteSheet> with SingleTickerProvider
                         ),
                       ),
                     ),
-                  ]),
+                  ])),
             ),
           ]),
         ),
       ),
     );
   }
-}
-
-class _WheelPainter extends CustomPainter {
-  final List<Place> picks;
-  final double angle;
-  final int? win;
-  _WheelPainter(this.picks, this.angle, this.win);
-  @override
-  void paint(Canvas c, Size s) {
-    final n = picks.length;
-    if (n == 0) return;
-    final r = s.width / 2;
-    final seg = 2 * math.pi / n;
-    final rect = Rect.fromCircle(center: Offset.zero, radius: r - 1);
-    final line = Paint()
-      ..color = kPillLine
-      ..strokeWidth = 1;
-    c.save();
-    c.translate(r, r);
-    c.rotate(angle);
-    for (var i = 0; i < n; i++) {
-      final start = -math.pi / 2 + i * seg;
-      final on = win == i;
-      c.drawArc(rect, start, seg, true, Paint()..color = on ? kAccent : (i.isEven ? Colors.white : kAccentTint));
-      c.drawLine(Offset.zero, Offset(math.cos(start) * (r - 1), math.sin(start) * (r - 1)), line);
-      final nm = picks[i].name;
-      final label = nm.length > 7 ? '${nm.substring(0, 7)}…' : nm;
-      final tp = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: TextStyle(fontFamily: 'Pretendard', fontSize: 12, fontWeight: FontWeight.w600, color: on ? Colors.white : kInk),
-        ),
-        textDirection: TextDirection.ltr,
-        maxLines: 1,
-      )..layout(maxWidth: r * 0.64);
-      c.save();
-      final mid = start + seg / 2;
-      if (math.cos(mid + angle) < 0) {
-        // 왼쪽 반: 글자가 거꾸로 보이지 않게 반 바퀴 돌려 바깥→안쪽으로
-        c.rotate(mid + math.pi);
-        tp.paint(c, Offset(-r * 0.94 + (r * 0.64 - tp.width) / 2, -tp.height / 2));
-      } else {
-        c.rotate(mid);
-        tp.paint(c, Offset(r * 0.3 + (r * 0.64 - tp.width) / 2, -tp.height / 2));
-      }
-      c.restore();
-    }
-    c.restore();
-    c.drawCircle(
-        Offset(r, r),
-        r - 0.5,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..color = kPillLine
-          ..strokeWidth = 1);
-  }
-
-  @override
-  bool shouldRepaint(covariant _WheelPainter o) => o.angle != angle || o.win != win || !identical(o.picks, picks);
-}
-
-class _PointerPainter extends CustomPainter {
-  @override
-  void paint(Canvas c, Size s) {
-    final path = ui.Path()
-      ..moveTo(1, 1)
-      ..lineTo(s.width - 1, 1)
-      ..lineTo(s.width / 2, s.height - 1)
-      ..close();
-    c.drawPath(path, Paint()..color = kAccent);
-    c.drawPath(
-        path,
-        Paint()
-          ..color = Colors.white
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter o) => false;
 }
 
 // 유튜버 동그라미 + 이름 + 다녀간 수
