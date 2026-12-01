@@ -281,6 +281,15 @@ String oneLine(Place p) {
 }
 
 // 음식 종류 알약 (홈 · 지도)
+// 12-02 대표님: 음식 종류 글자 그림(이모지) 대신 입체 음식 그림 — 없는 것은 글자 그림 그대로
+const _kEmojiArt = {'🍲': 'food_kor', '🥟': 'food_chi', '🍣': 'food_jpn', '🍝': 'food_western', '🍜': 'food_asian', '🍢': 'food_snack', '🥐': 'food_bread', '☕': 'food_cafe', '🍽️': 'food_all'};
+Widget emojiArt(String emoji, double size) {
+  final a = _kEmojiArt[emoji];
+  if (a == null) return Text(emoji, style: TextStyle(fontSize: size * 0.72, height: 1.1));
+  return Image.asset('assets/art/$a.png', width: size, height: size, filterQuality: FilterQuality.medium,
+      errorBuilder: (_, __, ___) => Text(emoji, style: TextStyle(fontSize: size * 0.72, height: 1.1)));
+}
+
 const kCuisineEmoji = {'한식': '🍲', '중식': '🥟', '일식': '🍣', '양식': '🍝', '아시안': '🍜', '분식': '🍢', '빵': '🥐', '카페': '☕'};
 
 class CuisinePills extends StatelessWidget {
@@ -334,7 +343,7 @@ class _FillChip extends StatelessWidget {
               border: Border.all(color: on ? kInk : kPillLine, width: 1),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              if (emoji.isNotEmpty) ...[Text(emoji, style: const TextStyle(fontSize: 18, height: 1.1)), const SizedBox(width: 4)],
+              if (emoji.isNotEmpty) ...[emojiArt(emoji, 24), const SizedBox(width: 5)],
               Flexible(
                 child: Text(label,
                     maxLines: 1,
@@ -1694,7 +1703,7 @@ class SmallChip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 15),
             decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: kPillLine, width: 1)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (emoji.isNotEmpty) ...[Text(emoji, style: const TextStyle(fontSize: 17, height: 1.1)), const SizedBox(width: 6)],
+              if (emoji.isNotEmpty) ...[emojiArt(emoji, 24), const SizedBox(width: 6)],
               Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: kInk)),
             ]),
           ),
@@ -3101,14 +3110,26 @@ class NavIcon extends StatelessWidget {
   final String name;
   final bool on;
   final double size;
-  const NavIcon(this.name, {super.key, required this.on, this.size = 32});
+  const NavIcon(this.name, {super.key, required this.on, this.size = 34});
+  // 12-02 대표님: 메뉴 아이콘도 입체 그림으로 — 고른 칸은 또렷하게 톡 커지고, 나머지는 색을 조금 눌러 차분하게
+  static const _soft = ColorFilter.matrix([
+    0.62, 0.3, 0.04, 0, 22, //
+    0.14, 0.78, 0.04, 0, 22,
+    0.14, 0.3, 0.52, 0, 22,
+    0, 0, 0, 1, 0,
+  ]);
   @override
-  Widget build(BuildContext context) => AnimatedScale(
-        scale: on ? 1.1 : 1.0,
-        duration: const Duration(milliseconds: 260),
-        curve: Curves.easeOutBack,
-        child: SvgPicture.string(kNavIcons['${name}_${on ? 'on' : 'off'}']!, width: size, height: size),
-      );
+  Widget build(BuildContext context) {
+    Widget img = Image.asset('assets/art/nav_$name.png', width: size, height: size, filterQuality: FilterQuality.medium,
+        errorBuilder: (_, __, ___) => SvgPicture.string(kNavIcons['${name}_${on ? 'on' : 'off'}']!, width: size, height: size));
+    if (!on) img = ColorFiltered(colorFilter: _soft, child: img);
+    return AnimatedScale(
+      scale: on ? 1.12 : 0.94,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutBack,
+      child: img,
+    );
+  }
 }
 
 class KokNav extends StatelessWidget {
