@@ -10,6 +10,7 @@
 """
 
 import datetime as dt
+import gzip
 import html
 import json
 import math
@@ -84,12 +85,20 @@ TV_VER = 2             # 확인 방식 판 — 바뀌면 저장된 결과를 새
 TV_FIND_MAX = 30       # 순위 밖에서 찾은 방송 집은 동네마다 이만큼까지
 MIN_REVIEWS = int(os.environ.get("MIN_REVIEWS", "30"))  # 구글 리뷰가 이보다 적으면 순위 제외
 CACHE = os.path.join(os.path.dirname(__file__), "..", "web", "data", "google_cache.json")
-PLACES_CACHE = os.path.join(os.path.dirname(__file__), "places_cache.json")  # 가게 목록 (7일마다 새로)
+# 가게 목록 (7일마다 새로) — 100MB를 넘어 깃허브가 저장을 거절해서(12-02부터 수집 자료가 안 남음) 압축해서 둔다
+PLACES_CACHE = os.path.join(os.path.dirname(__file__), "places_cache.json.gz")
+PLACES_CACHE_OLD = os.path.join(os.path.dirname(__file__), "places_cache.json")  # 예전 압축 안 한 파일 — 압축본이 없을 때만 읽음
 BLOG_CACHE = os.path.join(os.path.dirname(__file__), "blog_cache.json")      # 1차 블로그 건수 (14일마다 새로)
 
 
 def load_json(path, default):
     try:
+        if path.endswith(".gz"):
+            if not os.path.exists(path) and path == PLACES_CACHE and os.path.exists(PLACES_CACHE_OLD):
+                path = PLACES_CACHE_OLD  # 첫 수집: 예전 파일에서 이어받기
+            else:
+                with gzip.open(path, "rt", encoding="utf-8") as f:
+                    return json.load(f)
         with open(path, encoding="utf-8") as f:
             return json.load(f)
     except Exception:
@@ -99,8 +108,13 @@ def load_json(path, default):
 def save_json(path, data):
     """다 쓴 뒤 한 번에 바꿔치기 — 수집이 시간 제한으로 끊겨도 반쯤 쓴 파일(특히 구글 사용 횟수)이 남지 않게"""
     tmp = f"{path}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    if path.endswith(".gz"):
+        # mtime=0: 내용이 같으면 압축 파일도 똑같이 나와 괜히 새로 저장되지 않게
+        with open(tmp, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0) as g:
+            g.write(json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+    else:
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     os.replace(tmp, path)
 
 

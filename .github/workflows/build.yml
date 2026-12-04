@@ -116,7 +116,7 @@ jobs:
         run: |
           git config user.name "df-app-lab"
           git config user.email "dfmail@naver.com"
-          git add -f web/data/*.json collector/*.json
+          git add -f web/data/*.json collector/*.json collector/*.json.gz
           git commit -m "맛집 자료 갱신" || exit 0
           git pull --rebase origin main
           git push
