@@ -9,8 +9,21 @@ class LoginSheet extends StatefulWidget {
 
 class _LoginSheetState extends State<LoginSheet> {
   final email = TextEditingController(), pass = TextEditingController();
-  bool join = false, busy = false;
+  bool join = false, busy = false, showEmail = false;
   String msg = '';
+  String? last; // 마지막으로 로그인한 방법 — 그 단추에 「최근 사용」
+
+  @override
+  void initState() {
+    super.initState();
+    lastLoginMethod().then((m) {
+      if (!mounted || m == null) return;
+      setState(() {
+        last = m;
+        if (m == 'email') showEmail = true; // 이메일로 쓰던 사람은 칸을 바로 펼쳐 둔다
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -44,10 +57,16 @@ class _LoginSheetState extends State<LoginSheet> {
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide.none),
         );
-    Widget social(String label, Color bg, Color fg, Widget icon, VoidCallback? onTap, {Color? line}) => SizedBox(
+    Widget recentTag() => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(color: kAccent, borderRadius: BorderRadius.circular(20)),
+          child: const Text('최근 사용', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Colors.white, height: 1.3)),
+        );
+    Widget social(String label, Color bg, Color fg, Widget icon, VoidCallback? onTap, {Color? line, bool recent = false}) => SizedBox(
           width: double.infinity,
           height: 48,
-          child: TextButton(
+          child: Stack(clipBehavior: Clip.none, children: [
+            Positioned.fill(child: TextButton(
             onPressed: busy ? null : onTap,
             style: TextButton.styleFrom(
               backgroundColor: bg,
@@ -60,7 +79,9 @@ class _LoginSheetState extends State<LoginSheet> {
               const SizedBox(width: 8),
               Text(label, style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700)),
             ]),
-          ),
+            )),
+            if (recent) Positioned(right: 10, top: -9, child: IgnorePointer(child: recentTag())), // 단추 오른쪽 위 모서리에 걸쳐 — 작은 화면에서도 글자와 안 겹침
+          ]),
         );
     return Align(
       alignment: Alignment.bottomCenter,
@@ -76,16 +97,36 @@ class _LoginSheetState extends State<LoginSheet> {
             const SizedBox(height: 6),
             const Text('콕한 집이 계정에 남아 휴대폰을 바꿔도 그대로예요', style: TextStyle(fontSize: 13, color: kSub)),
             const SizedBox(height: 18),
-            social('카카오로 계속하기', const Color(0xFFFEE500), const Color(0xFF191919), const Icon(Icons.chat_bubble_rounded, size: 18), () => run(signInKakao)),
-            const SizedBox(height: 8),
+            social('카카오로 계속하기', const Color(0xFFFEE500), const Color(0xFF191919), const Icon(Icons.chat_bubble_rounded, size: 18), () => run(signInKakao),
+                recent: last == 'kakao'),
+            const SizedBox(height: 12),
             social('구글로 계속하기', Colors.white, kInk, const Text('G', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: Color(0xFF4285F4))),
                 () => run(signInGoogle),
-                line: kPillLine),
+                line: kPillLine,
+                recent: last == 'google'),
+            if (last == 'kakao' || last == 'google') ...[
+              const SizedBox(height: 8),
+              Text('지난번엔 ${last == 'kakao' ? '카카오' : '구글'}로 로그인하셨어요. 같은 방법으로 들어오셔야 내 후기·콕이 이어져요',
+                  style: const TextStyle(fontSize: 12, color: kSub, height: 1.4)),
+            ],
+            // 이메일 가입은 안쪽에 — 주로 쓰는 건 카카오·구글 (심사용 계정 때문에 이메일은 남겨 둠)
+            if (!showEmail) ...[
+              const SizedBox(height: 6),
+              Center(
+                child: TextButton(
+                  onPressed: busy ? null : () => setState(() => showEmail = true),
+                  child: const Text('다른 방법으로 로그인 · 이메일', style: TextStyle(fontSize: 13, color: kSub)),
+                ),
+              ),
+              if (msg.isNotEmpty) Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(msg, style: const TextStyle(fontSize: 12.5, color: kAccent))),
+            ],
+            if (showEmail) ...[
             const SizedBox(height: 18),
-            const Row(children: [
-              Expanded(child: Divider(color: kHair)),
-              Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('이메일로', style: TextStyle(fontSize: 12, color: kSub))),
-              Expanded(child: Divider(color: kHair)),
+            Row(children: [
+              const Expanded(child: Divider(color: kHair)),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: 10), child: Text('이메일로', style: TextStyle(fontSize: 12, color: kSub))),
+              const Expanded(child: Divider(color: kHair)),
+              if (last == 'email') ...[const SizedBox(width: 8), recentTag()],
             ]),
             const SizedBox(height: 12),
             TextField(controller: email, keyboardType: TextInputType.emailAddress, autofillHints: const [AutofillHints.email], decoration: deco('이메일')),
@@ -135,6 +176,7 @@ class _LoginSheetState extends State<LoginSheet> {
                   child: const Text('비밀번호 찾기', style: TextStyle(fontSize: 13, color: kSub)),
                 ),
             ]),
+            ],
             const Text('가입하면 서비스 이용약관과 개인정보처리방침에 동의하는 것으로 봅니다.', style: TextStyle(fontSize: 11, color: kSub)),
           ]),
         ),

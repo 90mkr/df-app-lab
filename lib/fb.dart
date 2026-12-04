@@ -237,12 +237,29 @@ Future<void> restoreGuard(Place p, Map<String, dynamic>? before) async {
 // 방금 로그인이 「처음 가입」이었는지 — 가입 안내 창을 띄울지 (대표님 11-28: 말없이 바로 로그인되면 허술해 보임, 우동콕과 같은 방식)
 bool lastLoginNew = false;
 
+// 마지막으로 로그인한 방법 (kakao·google·email) — 휴대폰에 적어 두고 로그인 창에 「최근 사용」으로 보여 준다
+// 카카오로 가입한 사람이 구글로 들어가 새 계정이 생기는 실수를 막는 용도 (대표님 12-04)
+Future<void> saveLastLogin(String m) async {
+  try {
+    await (await SharedPreferences.getInstance()).setString('last_login', m);
+  } catch (_) {}
+}
+
+Future<String?> lastLoginMethod() async {
+  try {
+    return (await SharedPreferences.getInstance()).getString('last_login');
+  } catch (_) {
+    return null;
+  }
+}
+
 Future<String?> signInGoogle() async {
   try {
     final p = fa.GoogleAuthProvider();
     lastLoginNew = false;
     final c = kIsWeb ? await fbAuth.signInWithPopup(p) : await fbAuth.signInWithProvider(p);
     lastLoginNew = c.additionalUserInfo?.isNewUser ?? false;
+    await saveLastLogin('google');
     return null;
   } on fa.FirebaseAuthException catch (e) {
     return authMsg(e.code);
@@ -268,6 +285,7 @@ Future<String?> signInKakao() async {
       await u.reload();
       authTick.value++;
     }
+    await saveLastLogin('kakao');
     return null;
   } on fa.FirebaseAuthException catch (e) {
     return authMsg(e.code);
@@ -286,6 +304,7 @@ Future<String?> signInEmail(String email, String pass, {bool join = false}) asyn
     } else {
       await fbAuth.signInWithEmailAndPassword(email: email, password: pass);
     }
+    await saveLastLogin('email');
     return null;
   } on fa.FirebaseAuthException catch (e) {
     return authMsg(e.code);
@@ -390,5 +409,6 @@ String authMsg(String code) => switch (code) {
       'too-many-requests' => '잠시 뒤에 다시 해 주세요',
       'popup-closed-by-user' || 'web-context-canceled' || 'canceled' => '로그인 창을 닫았어요',
       'network-request-failed' => '인터넷 연결을 확인해 주세요',
+      'account-exists-with-different-credential' || 'credential-already-in-use' => '이 이메일은 다른 방법으로 가입돼 있어요. 처음 가입한 방법으로 로그인해 주세요',
       _ => '로그인을 마치지 못했어요 ($code)',
     };
