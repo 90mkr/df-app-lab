@@ -8,7 +8,7 @@ part of 'main.dart';
 const _kpDev = 'kp_dev';
 const _kpOpenDay = 'kp_open_day';
 // 앱 판 번호 — 출시할 때 pubspec.yaml 의 version 과 같이 바꾼다
-const kpVer = '0.1.0';
+const kpVer = '0.1.1';
 const kStatsUrl = 'https://90mkr.github.io/df-app-lab/stats.html';
 
 String _kpRid() {
