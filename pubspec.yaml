@@ -22,6 +22,7 @@ dependencies:
   firebase_auth: any
   cloud_firestore: any
   image_picker: any
+  play_install_referrer: any # 설치 유입 경로 (12-12, 니즈콕과 같음)
 
 dev_dependencies:
   flutter_test:

@@ -266,7 +266,7 @@ class AdminPage extends StatefulWidget {
 
 class _AdminPageState extends State<AdminPage> {
   int tab = 0;
-  static const tabs = ['메인 순서', '배너', '팝업', '공지사항', '문의함', '가게 관리', '확인 대기', '후보 확인', '후기 신고', '지역 수집'];
+  static const tabs = ['설치 통계', '메인 순서', '배너', '팝업', '공지사항', '문의함', '가게 관리', '확인 대기', '후보 확인', '후기 신고', '지역 수집'];
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -312,15 +312,16 @@ class _AdminPageState extends State<AdminPage> {
             const Divider(height: 1, color: kHair),
             Expanded(
               child: switch (tab) {
-                0 => _OrderTab(onChanged: widget.onChanged),
-                1 => _BannerTab(onChanged: widget.onChanged),
-                2 => _PopupTab(onChanged: widget.onChanged),
-                3 => const NoticeAdminTab(),
-                4 => const AskAdminTab(), // 앱 안으로 들어온 제안·제휴·문의·정보 수정 (메일 대신)
-                5 => _PlaceTab(places: widget.places, onChanged: widget.onChanged),
-                6 => _PendingTab(places: widget.places, onChanged: widget.onChanged),
-                7 => const _PicksTab(),
-                8 => const ReviewAdminTab(),
+                0 => const StatsAdminTab(), // 12-12 설치·이용 집계 (니즈콕과 같은 방식)
+                1 => _OrderTab(onChanged: widget.onChanged),
+                2 => _BannerTab(onChanged: widget.onChanged),
+                3 => _PopupTab(onChanged: widget.onChanged),
+                4 => const NoticeAdminTab(),
+                5 => const AskAdminTab(), // 앱 안으로 들어온 제안·제휴·문의·정보 수정 (메일 대신)
+                6 => _PlaceTab(places: widget.places, onChanged: widget.onChanged),
+                7 => _PendingTab(places: widget.places, onChanged: widget.onChanged),
+                8 => const _PicksTab(),
+                9 => const ReviewAdminTab(),
                 _ => const RegionProgressTab(),
               },
             ),

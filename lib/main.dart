@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, defaultTargetPlatform, TargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -18,6 +18,7 @@ import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:play_install_referrer/play_install_referrer.dart';
 
 import 'nmap.dart';
 
@@ -33,6 +34,7 @@ part 'mypage.dart';
 part 'kmap.dart';
 part 'wheel.dart';
 part 'ask.dart';
+part 'installstat.dart';
 
 const kPoint = kAccent; // 콕플 주색 (빨강주황): 단추·고른 탭·강조
 const kPointText = Color(0xFFDC3519); // 작은 강조 글씨 (흰 바탕에서 또렷하게 한 톤 진하게)
@@ -47,6 +49,7 @@ const kTop = 20; // 종류별로 지도에 보이는 수
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await snapLaunch(); // 설치 집계: 다른 것이 저장하기 전에 「기존 사용자인가」 먼저 봄 (12-12)
   if (kIsWeb && Uri.base.queryParameters['demo'] == '1') reviews.demo = true; // 화면 점검용 예시 후기
   reviews.loadLocal(); // 차단한 사람 목록 · 후기 규칙 동의 (휴대폰에 둔 것)
   loadNavPref(); // 길안내를 바로 열 앱 (설정에서 고른 것)
@@ -56,6 +59,7 @@ Future<void> main() async {
   });
   await Future.wait([introWarmUp(), loadHeroSeen(), initNaverMap(kNaverMapId)]); // 시작 화면 그림·최근 본 추천 영상을 먼저 읽어 둔다
   runApp(const DfApp());
+  logLaunch(); // 설치·이용 집계 (기다리지 않음, 실패해도 앱은 그대로)
 }
 
 class DfApp extends StatelessWidget {
@@ -703,6 +707,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
 
   // 내 주변 (아래 가운데 단추): 위 반 지도 + 아래 반 가까운 순 목록
   Future<void> openNear() async {
+    logUse('near');
     final at = me ?? myPos.value;
     if (at != null) await _ensureNear(at);
     if (!mounted) return;
@@ -873,6 +878,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    kpRegionOf = () => area.id == kDefaultArea.id && data == null ? '' : '${area.sido} ${area.name}'.trim(); // 설치 집계: 어느 동네 이용자인지
     WidgetsBinding.instance.addObserver(this);
     allPlaces = () => [...loaded.values.expand((d) => d.places), ...?follow?.places];
     onAdminChanged = _adminChanged;
@@ -2126,6 +2132,7 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
   }
 
   void openPlace(Place p0) {
+    logUse('place');
     final p = richer(p0);
     noteRecent(p);
     final peek = peekOf(p);
@@ -2376,9 +2383,10 @@ class _MapPageState extends State<MapPage> with WidgetsBindingObserver {
       ]),
       bottomNavigationBar: KokNav(
         tab: tab,
-        onTap: (i) => setState(() {
-          tab = i;
-        }),
+        onTap: (i) {
+          setState(() => tab = i);
+          logUse(const ['home', 'video', 'map', 'kok'][i.clamp(0, 3)]);
+        },
         onCenter: openNear,
       ),
     ));

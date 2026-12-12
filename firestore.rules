@@ -150,5 +150,37 @@ service cloud.firestore {
         && request.resource.data.at == request.time;
       allow read, delete: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
     }
+
+    // 설치·이용 집계 (12-12, 니즈콕 dn_installs 와 같은 방식): 앱이 만들기만 · 보기는 관리자
+    match /kp_installs/{id} {
+      allow create: if id.size() <= 24
+        && request.resource.data.keys().hasOnly(['at', 'day', 'p', 'v', 'src', 'ref', 'up'])
+        && request.resource.data.at == request.time
+        && request.resource.data.day is string && request.resource.data.day.size() == 8
+        && request.resource.data.p in ['android', 'ios']
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20
+        && request.resource.data.src is string && request.resource.data.src.size() <= 40
+        && request.resource.data.ref is string && request.resource.data.ref.size() <= 200
+        && request.resource.data.up is bool;
+      allow read, delete: if isAdmin();
+    }
+    match /kp_opens/{id} {
+      allow create: if id.size() <= 34
+        && request.resource.data.keys().hasOnly(['at', 'day', 'p', 'v', 'sd'])
+        && request.resource.data.at == request.time
+        && request.resource.data.day is string && request.resource.data.day.size() == 8
+        && request.resource.data.p in ['android', 'ios']
+        && request.resource.data.v is string && request.resource.data.v.size() <= 20
+        && request.resource.data.sd is string && request.resource.data.sd.size() <= 20;
+      allow read, delete: if isAdmin();
+    }
+    match /kp_uses/{id} {
+      allow create: if id.size() <= 60
+        && request.resource.data.keys().hasOnly(['at', 'day', 'f'])
+        && request.resource.data.at == request.time
+        && request.resource.data.day is string && request.resource.data.day.size() == 8
+        && request.resource.data.f is string && request.resource.data.f.size() <= 20;
+      allow read, delete: if isAdmin();
+    }
   }
 }

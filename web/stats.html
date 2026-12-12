@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>콕플 실시간 설치 현황</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{--g:#FF4B2B;--ink:#17181C;--sub:#6B6F7A;--mute:#9A9EA8;--line:#E1E6EE}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Pretendard,sans-serif;color:var(--ink);background:#fff;font-size:14px;letter-spacing:-.01em}
+  .wrap{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:22px}
+  h1{font-size:13px;font-weight:500;color:var(--sub);line-height:1.3}
+  h1 b{display:block;font-size:26px;font-weight:800;color:var(--ink);letter-spacing:-.03em}
+  .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--sub);white-space:nowrap}
+  .live i{width:7px;height:7px;border-radius:50%;background:var(--g);animation:p 1.6s infinite}
+  @keyframes p{50%{opacity:.25}}
+  .nums{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+  .n{border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px;box-shadow:0 2px 10px rgba(20,30,40,.04)}
+  .n span{font-size:12px;color:var(--sub)}
+  .n strong{display:block;font-size:30px;font-weight:800;line-height:1.15;margin-top:4px;letter-spacing:-.03em}
+  .n.main{background:var(--g);border-color:var(--g);color:#fff}
+  .n.main span{color:rgba(255,255,255,.8)}
+  .n.main strong{font-size:46px}
+  .n em{font-style:normal;font-size:12px;color:var(--mute);margin-left:4px;font-weight:500}
+  .n.main em{color:rgba(255,255,255,.7)}
+  .pop{animation:pop .9s}
+  @keyframes pop{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+  .row{display:grid;grid-template-columns:1.5fr 1fr;gap:10px}
+  .box{border:1px solid var(--line);border-radius:8px;padding:14px 16px;box-shadow:0 2px 10px rgba(20,30,40,.04)}
+  .box h2{font-size:13px;font-weight:700;margin-bottom:10px}
+  .bars{display:flex;align-items:flex-end;gap:3px;height:120px;border-bottom:1px solid var(--line)}
+  .bars div{flex:1;background:#FFE2DB;border-radius:2px 2px 0 0;min-height:1px;position:relative}
+  .bars div.now{background:var(--g)}
+  .bars div b{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--sub);font-weight:600}
+  .hrs{display:flex;gap:3px;margin-top:4px}
+  .hrs span{flex:1;text-align:center;font-size:10px;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+  th{font-weight:500;color:var(--mute);font-size:11.5px}
+  td.t{color:var(--sub)}
+  tr.new td{background:#FFF1EE}
+  .src{display:flex;flex-direction:column;gap:7px}
+  .src p{display:flex;justify-content:space-between;font-size:13px}
+  .src p span{color:var(--sub)}
+  .src p b{font-weight:700}
+  .src p small{font-size:11px;color:var(--sub);margin-left:4px}
+  .src p b.ad{color:var(--g)}
+  .src p.old span,.src p.old b{color:#9aa3a0}
+  .src p.rate{border-top:1px solid #eef1ef;padding-top:8px;margin-top:2px}
+  .src p.note{display:block;font-size:11px;line-height:1.45;color:#9aa3a0}
+  td.k-ad{color:var(--g);font-weight:700} td.k-old{color:#9aa3a0}
+  .empty{color:var(--mute);font-size:12.5px;padding:10px 0}
+  .login{max-width:340px;margin:12vh auto;text-align:center}
+  .login h1 b{margin-bottom:6px}
+  .login p{color:var(--sub);font-size:13px;margin:10px 0 18px;line-height:1.4}
+  .login input{width:100%;height:42px;border:1px solid var(--line);border-radius:6px;padding:0 12px;font:inherit;margin-bottom:8px}
+  .btn{width:100%;height:44px;border:0;border-radius:6px;background:var(--g);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .btn.w{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:8px}
+  .err{color:#C0392B;font-size:12.5px;margin-top:10px;min-height:16px}
+  .note{color:var(--mute);font-size:11.5px;margin-top:14px;line-height:1.4}
+  .out{background:none;border:0;color:var(--mute);font:inherit;font-size:12px;cursor:pointer;margin-left:10px}
+  #posts td{white-space:normal;vertical-align:top}
+  #posts td.ti{font-weight:600;cursor:pointer}
+  #posts tr.body td{background:#F7F9FA;color:var(--sub);font-size:12.5px;line-height:1.5;white-space:pre-wrap}
+  @media(max-width:720px){#posts th:nth-child(5),#posts td:nth-child(5),#posts th:nth-child(3),#posts td:nth-child(3){display:none}}
+  .sec{margin-top:26px}
+  .sec>h3{font-size:16px;font-weight:800;letter-spacing:-.03em;margin-bottom:4px}
+  .sec>p.d{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .trend{display:flex;align-items:flex-end;gap:6px;height:150px;border-bottom:1px solid var(--line);padding-top:16px}
+  .trend .g{flex:1;display:flex;align-items:flex-end;gap:2px;height:100%}
+  .trend .g div{flex:1;border-radius:2px 2px 0 0;min-height:1px;position:relative}
+  .trend .g .a{background:var(--g)}
+  .trend .g .o{background:#FFD3C9}
+  .trend .g div b{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--sub);font-weight:600}
+  .days{display:flex;gap:6px;margin-top:4px}
+  .days span{flex:1;text-align:center;font-size:10px;color:var(--mute)}
+  .lg{display:flex;gap:14px;font-size:11.5px;color:var(--sub);margin-top:8px}
+  .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+  .ret{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+  .ret .n strong{font-size:28px}
+  .ret .n small{display:block;font-size:11.5px;color:var(--mute);margin-top:2px}
+  .hb{display:flex;flex-direction:column;gap:6px}
+  .hb p{display:grid;grid-template-columns:110px 1fr 38px;align-items:center;gap:8px;font-size:12.5px}
+  .hb p span{color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hb p i{display:block;height:14px;border-radius:2px;background:#FFD3C9}
+  .hb p i.top{background:var(--g)}
+  .hb p b{text-align:right;font-weight:700}
+  td.c{text-align:center}
+  .tbl th.c{text-align:center}
+  @media(max-width:720px){
+    .ret{grid-template-columns:1fr 1fr 1fr;gap:6px}
+    .ret .n{padding:12px 10px}
+    .ret .n strong{font-size:22px}
+    .trend{gap:3px}
+    .days{gap:3px}
+    .days span:nth-child(even){visibility:hidden}
+    .hb p{grid-template-columns:90px 1fr 32px}
+  }
+  @media(max-width:720px){
+    .wrap{padding:20px 20px 40px}
+    .nums{grid-template-columns:1fr 1fr}
+    .n.main{grid-column:1/-1}
+    .row{grid-template-columns:1fr}
+    .bars{height:90px}
+    .hrs span:nth-child(odd){visibility:hidden}
+  }
+  /* 12-11 대표님: 앱과 같은 녹색 알약 머리 — 화면 왼쪽 끝에 붙고, 내려도 위에 고정(뒤는 투명) */
+  .pill{position:fixed;left:0;top:14px;z-index:50;display:inline-flex;align-items:center;gap:11px;height:34px;padding:0 18px 0 11px;background:var(--g);color:#fff;border-radius:0 17px 17px 0;text-decoration:none;font-size:13.5px;font-weight:800;letter-spacing:-.02em;box-shadow:0 2px 10px rgba(255,75,43,.2)}
+  .pill svg{width:34px;height:18px;flex:none}
+  .pill small{font-size:11.5px;font-weight:400;opacity:.85}
+  header.ph{margin-top:-14px;min-height:34px;align-items:center;padding-left:200px}
+  @media(max-width:520px){header.ph{padding-left:0;margin-top:30px}}
+  .box h2{margin-bottom:24px}
+</style>
+</head>
+<body>
+<div id="login" class="login" hidden>
+  <h1>콕플 관리자<b>실시간 설치 현황</b></h1>
+  <p>관리자 계정으로 로그인하면<br>설치가 생기는 즉시 숫자가 바뀝니다.</p>
+  <input id="em" type="email" placeholder="이메일" autocomplete="username">
+  <input id="pw" type="password" placeholder="비밀번호" autocomplete="current-password">
+  <button class="btn" id="go">로그인</button>
+  <button class="btn w" id="gg">구글 계정으로 로그인</button>
+  <div class="err" id="err"></div>
+</div>
+
+<div id="app" class="wrap" hidden>
+  <a class="pill" href="/df-app-lab/" onclick="if(history.length>1){history.back();return false}"><svg viewBox="0 0 34 18" fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 9H33M9.5 1.5L1.5 9l8 7.5"/></svg>실시간 설치 현황 <small>관리자</small></a>
+  <header class="ph">
+    <div></div>
+    <div><span class="live"><i></i>실시간 · <span id="clock"></span></span><button class="out" id="out">로그아웃</button></div>
+  </header>
+  <div class="nums">
+    <div class="n main"><span>오늘 새 설치</span><strong id="nToday">-</strong></div>
+    <div class="n"><span>최근 1시간</span><strong id="nHour">-</strong></div>
+    <div class="n"><span>오늘 앱 연 사람</span><strong id="nOpen">-</strong></div>
+    <div class="n"><span>누적 새 설치</span><strong id="nAll">-</strong></div>
+  </div>
+  <div class="row">
+    <div class="box">
+      <h2>오늘 시간대별 설치</h2>
+      <div class="bars" id="bars"></div>
+      <div class="hrs" id="hrs"></div>
+    </div>
+    <div class="box">
+      <h2>오늘 어디서 왔나</h2>
+      <div class="src" id="src"><div class="empty">아직 없습니다</div></div>
+    </div>
+  </div>
+  <div class="box" style="margin-top:10px">
+    <h2>방금 들어온 설치</h2>
+    <table><thead><tr><th>시각</th><th>유입</th><th>기기</th><th>버전</th></tr></thead><tbody id="list"></tbody></table>
+    <div class="empty" id="listEmpty">오늘은 아직 새 설치가 없습니다</div>
+  </div>
+
+  <section class="sec">
+    <h3>최근 14일 흐름</h3>
+    <p class="d">하루 새 설치와 그날 앱을 연 사람 수입니다. 쇼츠를 올린 날, 광고를 바꾼 날과 맞춰 보세요.</p>
+    <div class="box">
+      <div class="trend" id="trend"></div>
+      <div class="days" id="days"></div>
+      <div class="lg"><span><i style="background:var(--g)"></i>새 설치</span><span><i style="background:#FFD3C9"></i>앱 연 사람</span><span id="avg"></span></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <h3>다시 쓰는 비율 (재방문율)</h3>
+    <p class="d">깔고 나서 다시 여는 사람이 얼마나 되는지 봅니다. 이 숫자가 높아야 광고비가 남습니다.</p>
+    <div class="ret">
+      <div class="n"><span>다음 날 다시 염</span><strong id="r1">-</strong><small id="r1n"></small></div>
+      <div class="n"><span>3일 안에 다시 염</span><strong id="r3">-</strong><small id="r3n"></small></div>
+      <div class="n"><span>7일 안에 다시 염</span><strong id="r7">-</strong><small id="r7n"></small></div>
+    </div>
+    <div class="box">
+      <table class="tbl"><thead><tr><th>설치한 날</th><th class="c">설치</th><th class="c">다음 날</th><th class="c">3일 안</th><th class="c">7일 안</th></tr></thead><tbody id="coh"></tbody></table>
+      <div class="empty" id="cohEmpty" hidden>아직 하루가 지난 설치가 없습니다</div>
+    </div>
+  </section>
+
+  <div class="row sec">
+    <div>
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">많이 쓰는 기능</h3>
+      <p class="d" style="font-size:12px;color:var(--sub);margin-bottom:10px">최근 7일, 그 기능을 연 사람 수 (한 사람 하루 한 번)</p>
+      <div class="box"><div class="hb" id="uses"><div class="empty">집계가 들어간 업데이트부터 모입니다</div></div></div>
+    </div>
+    <div>
+      <h3 style="font-size:16px;font-weight:800;margin-bottom:4px">어느 지역에서 쓰나</h3>
+      <p class="d" style="font-size:12px;color:var(--sub);margin-bottom:10px">최근 7일 이용자, 보고 있는 동네 기준</p>
+      <div class="box"><div class="hb" id="region"><div class="empty">집계가 들어간 업데이트부터 모입니다</div></div></div>
+    </div>
+  </div>
+
+  <p class="note">· 이 기록은 집계 기능이 들어간 업데이트 이후 설치부터 잡힙니다.<br>· 업데이트로 넘어온 기존 사용자는 새 설치 숫자에서 뺍니다.</p>
+</div>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, query, where, onSnapshot, getCountFromServer, getDocs, Timestamp, orderBy, limit } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const app = initializeApp({
+  apiKey: 'AIzaSyCtAYeMr_86li7WmmkXUL6Nx0ae8xmG5ME',
+  authDomain: 'kokple.firebaseapp.com',
+  projectId: 'kokple',
+  appId: '1:233879188710:web:543f8fd620c76f0685f727',
+});
+const auth = getAuth(app), db = getFirestore(app);
+const $ = (id) => document.getElementById(id);
+const SRC = { 'google-ads': '구글 광고', youtube: '유튜브', instagram: '인스타그램', 'google-play': '스토어 검색', '(not set)': '알 수 없음', '': '알 수 없음' };
+// 12-11 광고 / 광고 외 / 구분 불가: 광고 꼬리표(gclid)를 읽는 판은 0.2.5부터 — 그 전 판의 빈 유입은 광고였는지 알 수 없음
+const vnum = (v) => (v || '0').split('.').map((x) => +x || 0).reduce((a, x) => a * 1000 + x, 0);
+const OLD = vnum('0.0.0'); // 콕플은 처음부터 광고 꼬리표를 읽음
+const kind = (r) => r.src === 'google-ads' ? 'ad' : ((!r.src || r.src === '(not set)') && vnum(r.v) < OLD ? 'old' : 'non');
+const label = (r) => { const k = kind(r); if (k === 'ad') return '구글 광고'; if (k === 'old') return '구분 불가 (옛 판)'; return (r.src && r.src !== '(not set)' && SRC[r.src] !== '알 수 없음') ? `광고 외 · ${SRC[r.src] ?? r.src}` : '광고 외'; };
+const FN = { home:'홈', video:'영상', map:'지도', kok:'내 콕', near:'내 주변', place:'가게 상세', roulette:'오늘 뭐 먹지',  _nz:'',  alarm:'알람', anniv:'기념일', baby:'육아', benefit:'지원금·혜택', board:'동네 이야기', bus:'단지 앞 버스', charger:'충전소', culture:'우리동네 문화', deals:'최근 거래', events:'주변 행사', fun:'재미', gas:'주유소', lotto:'복권', medical:'의료·안전', parking:'주차', pet:'반려동물', pharmacy:'문 연 약국', phonebook:'동네 가게', postcode:'택배·우편', roulette:'오늘 뭐 먹지', schedule:'일정', school:'학교 생활', subway:'지하철', toilet:'공중화장실', traffic:'실시간 교통', trash:'쓰레기·분리수거', weather:'날씨' };
+const pad = (n) => String(n).padStart(2, '0');
+const dayKey = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+let moreT = setInterval(() => { if (auth.currentUser) { more(); } }, 120000);
+let unsub = [], lastToday = null, seen = new Set(), firstLoad = true;
+
+function setNum(el, v) {
+  if (el.textContent !== String(v)) { el.textContent = v; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+}
+function tick() { const d = new Date(); $('clock').textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+
+async function refreshAll() {
+  try { const c = await getCountFromServer(query(collection(db, 'kp_installs'), where('up', '==', false))); setNum($('nAll'), c.data().count.toLocaleString()); } catch (_) {}
+}
+
+function start() {
+  unsub.forEach((f) => f()); unsub = [];
+  const today = dayKey(new Date()); lastToday = today; firstLoad = true; seen = new Set();
+  unsub.push(onSnapshot(query(collection(db, 'kp_installs'), where('day', '==', today)), (s) => {
+    const rows = s.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => !r.up && r.at)
+      .map((r) => ({ ...r, t: r.at.toDate() })).sort((a, b) => b.t - a.t);
+    setNum($('nToday'), rows.length);
+    const hourAgo = Date.now() - 3600e3;
+    setNum($('nHour'), rows.filter((r) => r.t.getTime() >= hourAgo).length);
+    const hrs = Array(24).fill(0); rows.forEach((r) => hrs[r.t.getHours()]++);
+    const mx = Math.max(1, ...hrs), nowH = new Date().getHours();
+    $('bars').innerHTML = hrs.map((v, h) => `<div class="${h === nowH ? 'now' : ''}" style="height:${(v / mx) * 100}%">${v ? `<b>${v}</b>` : ''}</div>`).join('');
+    $('hrs').innerHTML = hrs.map((_, h) => `<span>${h}</span>`).join('');
+    const kc = { ad: 0, non: 0, old: 0 }; rows.forEach((r) => kc[kind(r)]++);
+    const known = kc.ad + kc.non;
+    $('src').innerHTML = rows.length ? `<p><span>구글 광고</span><b class="ad">${kc.ad}</b></p><p><span>광고 외 <small>직접 검색·쇼츠·추천</small></span><b>${kc.non}</b></p>`
+      
+      + (known ? `<p class="rate"><span>구분된 ${known}건 중 광고</span><b>${pct(kc.ad, known)}</b></p>` : '')
+      + `<p class="note">광고 영상을 보기만 하고 나중에 검색해 깐 사람은 「광고 외」로 잡힙니다. 구글 광고 화면의 전환 수가 조금 더 많은 게 정상입니다.</p>`
+      : '<div class="empty">아직 없습니다</div>';
+    $('listEmpty').hidden = rows.length > 0;
+    $('list').innerHTML = rows.slice(0, 40).map((r) => `<tr class="${!firstLoad && !seen.has(r.id) ? 'new' : ''}"><td class="t">${pad(r.t.getHours())}:${pad(r.t.getMinutes())}:${pad(r.t.getSeconds())}</td><td class="k-${kind(r)}">${label(r)}</td><td>${r.p === 'ios' ? '아이폰' : '안드로이드'}</td><td class="t">${r.v || ''}</td></tr>`).join('');
+    rows.forEach((r) => seen.add(r.id)); firstLoad = false;
+    refreshAll();
+  }, (e) => { $('nToday').textContent = '권한 없음'; console.warn(e); }));
+  unsub.push(onSnapshot(query(collection(db, 'kp_opens'), where('day', '==', today)), (s) => setNum($('nOpen'), s.size), () => {}));
+}
+
+
+// ---------- 12-10 더 보기: 14일 흐름 · 재방문율 · 기능 순위 · 지역 · 동네 이야기 ----------
+const addDays = (k, n) => { const d = new Date(+k.slice(0, 4), +k.slice(4, 6) - 1, +k.slice(6, 8)); d.setDate(d.getDate() + n); return dayKey(d); };
+const md = (k) => `${+k.slice(4, 6)}.${+k.slice(6, 8)}`;
+const pct = (a, b) => b ? Math.round((a / b) * 100) + '%' : '—';
+function hbars(el, entries, name) {
+  if (!entries.length) return;
+  const mx = Math.max(...entries.map((e) => e[1]));
+  el.innerHTML = entries.map(([k, v], i) => `<p><span>${name(k)}</span><i class="${i < 3 ? 'top' : ''}" style="width:${Math.max(2, (v / mx) * 100)}%"></i><b>${v}</b></p>`).join('');
+}
+function vbars(trendEl, daysEl, keys, series) {
+  const mx = Math.max(1, ...series.flatMap((s) => keys.map((k) => s.m[k] || 0)));
+  trendEl.innerHTML = keys.map((k) => `<div class="g">${series.map((s) => { const v = s.m[k] || 0; return `<div class="${s.c}" style="height:${(v / mx) * 100}%">${v && s.label ? `<b>${v}</b>` : ''}</div>`; }).join('')}</div>`).join('');
+  daysEl.innerHTML = keys.map((k) => `<span>${md(k)}</span>`).join('');
+}
+async function more() {
+  try {
+    const today = dayKey(new Date());
+    const start = addDays(today, -13), keys = Array.from({ length: 14 }, (_, i) => addDays(start, i));
+    const [ins, ops] = await Promise.all([
+      getDocs(query(collection(db, 'kp_installs'), where('day', '>=', addDays(today, -20)))),
+      getDocs(query(collection(db, 'kp_opens'), where('day', '>=', addDays(today, -20)))),
+    ]);
+    const installs = ins.docs.map((d) => ({ id: d.id, ...d.data() })).filter((r) => !r.up);
+    const opens = ops.docs.map((d) => ({ id: d.id, ...d.data() }));
+    // 흐름
+    const im = {}, om = {};
+    installs.forEach((r) => { im[r.day] = (im[r.day] || 0) + 1; });
+    opens.forEach((r) => { om[r.day] = (om[r.day] || 0) + 1; });
+    vbars($('trend'), $('days'), keys, [{ m: im, c: 'a', label: true }, { m: om, c: 'o', label: false }]);
+    const last7 = keys.slice(-8, -1);
+    const avgI = last7.reduce((a, k) => a + (im[k] || 0), 0) / 7, avgO = last7.reduce((a, k) => a + (om[k] || 0), 0) / 7;
+    $('avg').textContent = `어제까지 7일 평균 · 설치 ${avgI.toFixed(1)} · 앱 연 사람 ${avgO.toFixed(1)}`;
+    // 재방문율: 기기별 연 날
+    const od = {};
+    opens.forEach((r) => { const dev = r.id.slice(9); (od[dev] = od[dev] || new Set()).add(r.day); });
+    const back = (r, n) => { for (let i = 1; i <= n; i++) if (od[r.id]?.has(addDays(r.day, i))) return true; return false; };
+    const tot = { 1: [0, 0], 3: [0, 0], 7: [0, 0] }, rows = [];
+    const cohorts = [...new Set(installs.map((r) => r.day))].sort().reverse();
+    cohorts.forEach((day) => {
+      const g = installs.filter((r) => r.day === day), cells = [];
+      [1, 3, 7].forEach((n) => {
+        if (addDays(day, n) >= today) { cells.push('<td class="c t">—</td>'); return; } // 아직 그 날이 다 안 지남
+        const k = g.filter((r) => back(r, n)).length;
+        tot[n][0] += k; tot[n][1] += g.length;
+        cells.push(`<td class="c">${pct(k, g.length)} <span class="t" style="font-size:11px">(${k})</span></td>`);
+      });
+      if (day < today) rows.push(`<tr><td class="t">${md(day)}</td><td class="c">${g.length}</td>${cells.join('')}</tr>`);
+    });
+    $('coh').innerHTML = rows.join(''); $('cohEmpty').hidden = rows.length > 0;
+    [1, 3, 7].forEach((n) => { $('r' + n).textContent = pct(tot[n][0], tot[n][1]); $('r' + n + 'n').textContent = tot[n][1] ? `${tot[n][1]}명 중 ${tot[n][0]}명` : '아직 기간이 안 지남'; });
+    // 지역 (최근 7일)
+    const from7 = addDays(today, -6), rg = {};
+    const seenDev = new Set();
+    opens.filter((r) => r.day >= from7 && r.sd).sort((a, b) => (a.day < b.day ? 1 : -1)).forEach((r) => { const dev = r.id.slice(9); if (seenDev.has(dev)) return; seenDev.add(dev); rg[r.sd] = (rg[r.sd] || 0) + 1; });
+    hbars($('region'), Object.entries(rg).sort((a, b) => b[1] - a[1]).slice(0, 12), (k) => k);
+  } catch (e) { console.warn('더 보기', e); }
+  try {
+    const today = dayKey(new Date());
+    const us = await getDocs(query(collection(db, 'kp_uses'), where('day', '>=', addDays(today, -6))));
+    const fm = {};
+    us.docs.forEach((d) => { const r = d.data(); fm[r.f] = (fm[r.f] || 0) + 1; });
+    hbars($('uses'), Object.entries(fm).sort((a, b) => b[1] - a[1]).slice(0, 15), (k) => FN[k] || k);
+  } catch (e) { console.warn('기능 순위', e); }
+}
+
+setInterval(() => { tick(); if (lastToday && dayKey(new Date()) !== lastToday && auth.currentUser) start(); }, 1000);
+tick();
+
+onAuthStateChanged(auth, (u) => {
+  const ok = !!u;
+  $('login').hidden = ok; $('app').hidden = !ok;
+  if (ok) { start(); more(); } else { unsub.forEach((f) => f()); unsub = []; }
+});
+const fail = (e) => { $('err').textContent = e?.code === 'auth/unauthorized-domain' ? '이 주소가 로그인 허용 목록에 없습니다. (' + e.code + ')' : '로그인하지 못했습니다. 관리자 계정인지 확인해 주세요. (' + (e?.code || '') + ')'; };
+getRedirectResult(auth).catch(fail);
+$('go').onclick = () => signInWithEmailAndPassword(auth, $('em').value.trim(), $('pw').value).catch(fail);
+$('pw').onkeydown = (e) => { if (e.key === 'Enter') $('go').click(); };
+$('gg').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch((e) => {
+  // 팝업이 막히면 이 창에서 구글 로그인으로 넘어갔다가 돌아옴 (12-06)
+  if (e?.code === 'auth/popup-blocked' || e?.code === 'auth/operation-not-supported-in-this-environment') return signInWithRedirect(auth, new GoogleAuthProvider()).catch(fail);
+  fail(e);
+});
+$('out').onclick = () => signOut(auth);
+</script>
+</body>
+</html>

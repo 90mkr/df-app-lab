@@ -160,6 +160,7 @@ jobs:
           mkdir -p build/web/data build/web/policy
           cp web/data/*.json build/web/data/
           cp web/policy/*.html build/web/policy/
+          cp web/stats.html build/web/stats.html # 관리자 설치 통계 (12-12)
 
       - name: 새 화면이 바로 보이게 (판 번호 찍기)
         run: python3 tool/stamp_web.py ${{ github.run_id }}
